@@ -1,5 +1,6 @@
 import "server-only";
 import postgres from "postgres";
+import { databaseUrl } from "./config";
 
 type Sql = postgres.Sql<Record<string, never>>;
 
@@ -7,7 +8,7 @@ type Sql = postgres.Sql<Record<string, never>>;
 export type Db = Sql | postgres.TransactionSql<Record<string, never>>;
 
 function createClient(): Sql {
-  const url = process.env.DATABASE_URL;
+  const url = databaseUrl();
   if (!url) throw new Error("DATABASE_URL is not set. See README → Configuration.");
   return postgres(url, {
     // Serverless functions each hold a small pool; the database pooler does the rest.

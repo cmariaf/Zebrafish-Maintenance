@@ -28,4 +28,17 @@ export function pushConfig() {
   return { publicKey, privateKey, subject };
 }
 
+/** The database connection string. Vercel's Neon integration may name it POSTGRES_URL. */
+export function databaseUrl(): string | undefined {
+  return process.env.DATABASE_URL || process.env.POSTGRES_URL || undefined;
+}
+
+/** Settings that must be present before anyone can use the app. */
+export function missingSetup(): string[] {
+  const missing: string[] = [];
+  if (!databaseUrl()) missing.push("database");
+  if (isProduction && allowedEmailDomains().length === 0) missing.push("domains");
+  return missing;
+}
+
 export const isProduction = process.env.NODE_ENV === "production";

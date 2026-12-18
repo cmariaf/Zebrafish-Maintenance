@@ -31,21 +31,23 @@ A small web app for zebrafish labs. It replaces the shared "tank tracking" sprea
 You need a free [GitHub](https://github.com) account and a free [Vercel](https://vercel.com) account. Vercel hosts the app and creates a free PostgreSQL database for it through Neon.
 
 1. **Fork** this repository on GitHub (button at the top right).
-2. In Vercel, choose **Add New… → Project** and import your fork. Don't deploy yet.
-3. In the project, open **Storage → Create Database → Neon (Serverless Postgres)** and connect it to the project. This sets `DATABASE_URL` for you.
+2. In Vercel, choose **Add New… → Project**, import your fork and click **Deploy** straight away. Vercel only lists a project after its first deployment. The site will show an **"Almost there"** page until the next steps are done; that is expected.
+3. Open the project and go to **Storage → Create Database → Neon (Serverless Postgres)**. Connect it to this project with all environments ticked. This adds the database connection string for you.
 4. Open **Settings → Environment Variables** and add:
 
    | Name | Value |
    | --- | --- |
-   | `ALLOWED_EMAIL_DOMAINS` | Your email domain(s), e.g. `university.edu` (comma-separated for several) |
+   | `ALLOWED_EMAIL_DOMAINS` | Your email domain(s), e.g. `university.edu` (comma-separated for several). **Required** |
    | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Push notification keys. Run `npx web-push generate-vapid-keys` on any computer with Node.js and copy both values |
    | `VAPID_SUBJECT` | `mailto:` followed by a contact email, e.g. `mailto:fish-admin@university.edu` |
    | `CRON_SECRET` | Any long random string (it protects the daily reminder) |
 
-5. **Deploy.** The build creates the database tables automatically.
-6. Open your new site and **create the first account straight away**. The first account becomes the **admin**.
+5. **Redeploy:** go to **Deployments**, click **⋯** on the latest deployment and choose **Redeploy**. Settings only apply to new deployments. This build creates the database tables automatically.
+6. Open your site and **create the first account straight away**. The first account becomes the **admin**.
 7. In **Admin**, set your lab name and **time zone**, then use **Import spreadsheet** if you have one (or add lines and tanks by hand).
 8. Share the link with your lab. Each person creates an account, you approve them in **Admin**, and they can turn on notifications in **Account**.
+
+Whenever you change an environment variable later, redeploy again so it takes effect.
 
 > **iPhone and iPad:** push notifications only work after the site is added to the Home Screen (Safari → Share → *Add to Home Screen*), then opened from there. This is an Apple requirement.
 
