@@ -40,7 +40,7 @@ export interface TankWithSchedule extends TankRow {
 /** Human-readable tank name, e.g. "AB · Tank 2" or "Sox-10 · Fry (Jul 8)". */
 export function tankName(t: Pick<TankRow, "lineName" | "label" | "stage" | "id">): string {
   const label = t.label.trim();
-  if (!label) return `${t.lineName} · Unlabeled tank`;
+  if (!label) return `${t.lineName} tank`;
   return /^\d+$/.test(label) ? `${t.lineName} · Tank ${label}` : `${t.lineName} · ${label}`;
 }
 

@@ -68,7 +68,7 @@ export function ImportForm() {
                         <thead className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-500">
                           <tr>
                             <th className="px-5 py-2 font-medium">Row</th>
-                            <th className="px-3 py-2 font-medium">Tank</th>
+                            <th className="px-3 py-2 font-medium">Tank note</th>
                             <th className="px-3 py-2 font-medium">Born</th>
                             <th className="px-3 py-2 font-medium">Last bred</th>
                             <th className="px-3 py-2 font-medium">Eggs</th>
@@ -79,7 +79,7 @@ export function ImportForm() {
                           {line.tanks.map((t) => (
                             <tr key={t.row}>
                               <td className="px-5 py-2 text-slate-400">{t.row}</td>
-                              <td className="px-3 py-2 font-medium">{t.label || <span className="text-slate-400">no label</span>}</td>
+                              <td className="px-3 py-2 font-medium">{t.label}</td>
                               <td className="px-3 py-2">{formatDate(t.birthDate)}</td>
                               <td className="px-3 py-2">{formatDate(t.lastBredOn)}</td>
                               <td className="px-3 py-2">{t.lastBredOn ? <OutcomeBadge outcome={t.outcome} /> : "—"}</td>

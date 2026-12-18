@@ -43,7 +43,7 @@ export function TankForm({
             ))}
           </Select>
         </Field>
-        <Field label="Tank label" name="label" hint="Number or name on the tank, e.g. 3 or “big”">
+        <Field label="Tank note" name="label" hint="What’s written on the tank, e.g. 3 or “big”. Leave empty if there’s nothing.">
           <Input name="label" defaultValue={values.label} maxLength={40} />
         </Field>
         <Field label="Stage" name="stage">
