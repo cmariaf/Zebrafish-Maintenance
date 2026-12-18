@@ -46,13 +46,13 @@ export async function logBreeding(userId: number, bredOn: string, entries: Breed
   }) as Promise<number>;
 }
 
-const EVENT_COLUMNS = sql`
+const eventColumns = () => sql`
   e.id, e.tank_id, e.bred_on, e.outcome, e.notes, e.user_id, u.display_name AS user_name, e.created_at,
   l.name AS line_name, l.color AS line_color, t.label, t.stage`;
 
 export async function tankHistory(tankId: number): Promise<BreedingEvent[]> {
   return sql<BreedingEvent[]>`
-    SELECT ${EVENT_COLUMNS}
+    SELECT ${eventColumns()}
       FROM breeding_events e JOIN tanks t ON t.id = e.tank_id JOIN fish_lines l ON l.id = t.line_id
       LEFT JOIN users u ON u.id = e.user_id
      WHERE e.tank_id = ${tankId}
@@ -61,7 +61,7 @@ export async function tankHistory(tankId: number): Promise<BreedingEvent[]> {
 
 export async function recentBreeding(limit = 10): Promise<BreedingEvent[]> {
   return sql<BreedingEvent[]>`
-    SELECT ${EVENT_COLUMNS}
+    SELECT ${eventColumns()}
       FROM breeding_events e JOIN tanks t ON t.id = e.tank_id JOIN fish_lines l ON l.id = t.line_id
       LEFT JOIN users u ON u.id = e.user_id
      ORDER BY e.bred_on DESC, e.id DESC

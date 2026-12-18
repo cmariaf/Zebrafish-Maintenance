@@ -31,7 +31,7 @@ export default async function NewTankPage({ searchParams }: PageProps<"/tanks/ne
             parents={tanks.map((t) => ({ id: t.id, name: tankName(t) }))}
             values={{
               lineId: parent?.lineId ?? (lines.length === 1 ? lines[0].id : undefined),
-              label: parent ? `Fry from ${parent.label || "unlabeled tank"}` : "",
+              label: parent?.label ? `Fry from ${parent.label}` : "",
               stage: parent ? "fry" : "adult",
               birthDate: today,
               parentTankId: parent?.id ?? null,

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LogOut } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 import { requireUser } from "@/lib/auth/guards";
-import { pushConfig } from "@/lib/config";
+import { getVapidKeys } from "@/lib/services/push";
 import { Badge, Card, CardHeader, PageHeader, buttonClass } from "@/components/ui";
 import { ChangePasswordCard } from "./change-password";
 import { ProfileForm } from "./profile-form";
@@ -12,6 +12,7 @@ export const metadata: Metadata = { title: "Account" };
 
 export default async function AccountPage() {
   const user = await requireUser();
+  const { publicKey } = await getVapidKeys();
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader
@@ -25,7 +26,7 @@ export default async function AccountPage() {
       <Card>
         <CardHeader title="Notifications on this device" description="Get reminders and messages even when the app is closed." />
         <div className="p-5">
-          <PushToggle publicKey={pushConfig()?.publicKey ?? null} />
+          <PushToggle publicKey={publicKey} />
         </div>
       </Card>
       <Card>

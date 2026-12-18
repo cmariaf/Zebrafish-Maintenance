@@ -127,7 +127,7 @@ export function BreedForm({ tanks, today, focusTankId }: { tanks: BreedTank[]; t
                     <div className="flex flex-wrap items-center gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium">{displayLabel(t)}</span>
+                          {displayLabel(t) && <span className="font-medium">{displayLabel(t)}</span>}
                           {t.breedAlert === "overdue" && <Badge tone="red">Overdue</Badge>}
                           {t.breedAlert === "due_soon" && <Badge tone="amber">Due</Badge>}
                         </div>
@@ -138,7 +138,7 @@ export function BreedForm({ tanks, today, focusTankId }: { tanks: BreedTank[]; t
                           <OutcomeDots outcomes={t.recentOutcomes.slice(0, 3)} />
                         </p>
                       </div>
-                      <div className="flex items-center gap-1.5" role="group" aria-label={`Eggs from ${displayLabel(t)}`}>
+                      <div className="flex items-center gap-1.5" role="group" aria-label={`Eggs from ${displayLabel(t) || `tank born ${formatDate(t.birthDate)}`}`}>
                         <span className="mr-1 hidden text-xs text-slate-500 sm:inline">Eggs?</span>
                         {OPTIONS.map((o) => (
                           <button
@@ -171,7 +171,7 @@ export function BreedForm({ tanks, today, focusTankId }: { tanks: BreedTank[]; t
                         maxLength={1000}
                         rows={2}
                         placeholder="Notes (optional), e.g. 'only 2 pairs set up', 'eggs unfertilised'"
-                        aria-label={`Notes for ${displayLabel(t)}`}
+                        aria-label={`Notes for ${displayLabel(t) || `tank born ${formatDate(t.birthDate)}`}`}
                         className={cx(inputClass, "mt-2 min-h-0")}
                       />
                     )}

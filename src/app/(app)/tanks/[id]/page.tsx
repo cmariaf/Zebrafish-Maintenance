@@ -74,7 +74,7 @@ export default async function TankPage({ params, searchParams }: PageProps<"/tan
             {tank.parentTankId && (
               <Link href={`/tanks/${tank.parentTankId}`}>
                 <Badge className="hover:bg-slate-200">
-                  Parent: {tank.parentLabel ? (/^\d+$/.test(tank.parentLabel) ? `Tank ${tank.parentLabel}` : tank.parentLabel) : "unlabeled tank"}
+                  {tank.parentLabel ? `Parent: ${/^\d+$/.test(tank.parentLabel) ? `Tank ${tank.parentLabel}` : tank.parentLabel}` : "Parent tank"}
                 </Badge>
               </Link>
             )}

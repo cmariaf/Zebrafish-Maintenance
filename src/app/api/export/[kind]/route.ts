@@ -25,7 +25,7 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/export/[kin
   if (kind === "tanks.csv") {
     const tanks = withSchedule(await listTanks({ status: "all" }), settings, today);
     body = csv([
-      ["Line", "Tank", "Stage", "Status", "Birth date", "Last bred", "Last eggs", "Next breed", "Sac date", "Move date", "Notes"],
+      ["Line", "Tank note", "Stage", "Status", "Birth date", "Last bred", "Last eggs", "Next breed", "Sac date", "Move date", "Notes"],
       ...tanks.map((t) => [
         t.lineName, t.label, t.stage, t.status, t.birthDate, t.lastBredOn, t.lastOutcome,
         t.schedule.nextBreedDate, t.schedule.sacDate, t.schedule.moveDate, t.notes,
@@ -38,7 +38,7 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/export/[kin
         LEFT JOIN users u ON u.id = e.user_id
        ORDER BY e.bred_on DESC, e.id DESC`;
     body = csv([
-      ["Date", "Line", "Tank", "Eggs", "Logged by", "Notes"],
+      ["Date", "Line", "Tank note", "Eggs", "Logged by", "Notes"],
       ...rows.map((r) => [r.bredOn, r.lineName, r.label, r.outcome, r.userName, r.notes]),
     ]);
   } else {

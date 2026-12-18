@@ -14,8 +14,18 @@ try {
   // No .env file: rely on the real environment (e.g. Vercel).
 }
 
-const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+const url =
+  process.env.DATABASE_URL_UNPOOLED ||
+  process.env.DATABASE_URL ||
+  process.env.POSTGRES_URL_NON_POOLING ||
+  process.env.POSTGRES_URL;
 if (!url) {
+  if (process.env.VERCEL) {
+    // First deployment on Vercel, before a database is connected: build anyway,
+    // so the project exists. The site shows a "finish setup" page until then.
+    console.warn("⚠ No database connected yet. Skipping migrations. Connect a database and redeploy (see README).");
+    process.exit(0);
+  }
   console.error("✖ DATABASE_URL is not set. Copy .env.example to .env and fill it in (see README).");
   process.exit(1);
 }

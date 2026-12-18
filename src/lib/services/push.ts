@@ -1,6 +1,5 @@
 import * as webpush from "web-push";
 import { sql } from "@/lib/db";
-import { pushConfig } from "@/lib/config";
 
 export interface PushPayload {
   title: string;
@@ -9,15 +8,43 @@ export interface PushPayload {
   tag?: string;
 }
 
-let configured = false;
-function setup(): boolean {
-  const cfg = pushConfig();
-  if (!cfg) return false;
-  if (!configured) {
-    webpush.setVapidDetails(cfg.subject, cfg.publicKey, cfg.privateKey);
-    configured = true;
+export interface VapidKeys {
+  publicKey: string;
+  privateKey: string;
+  subject: string;
+}
+
+/**
+ * The push notification keys. Uses VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY when
+ * they are set; otherwise the app creates a key pair once and keeps it in the
+ * database, so no one has to generate keys by hand.
+ */
+export async function getVapidKeys(): Promise<VapidKeys> {
+  let publicKey = process.env.VAPID_PUBLIC_KEY;
+  let privateKey = process.env.VAPID_PRIVATE_KEY;
+  if (!publicKey || !privateKey) {
+    let [row] = await sql<{ vapidPublicKey: string | null; vapidPrivateKey: string | null }[]>`
+      SELECT vapid_public_key, vapid_private_key FROM settings WHERE id = 1`;
+    if (!row.vapidPublicKey || !row.vapidPrivateKey) {
+      const keys = webpush.generateVAPIDKeys();
+      // Only the first request to get here saves its keys; others read them back.
+      await sql`
+        UPDATE settings SET vapid_public_key = ${keys.publicKey}, vapid_private_key = ${keys.privateKey}
+         WHERE id = 1 AND (vapid_public_key IS NULL OR vapid_private_key IS NULL)`;
+      [row] = await sql<{ vapidPublicKey: string | null; vapidPrivateKey: string | null }[]>`
+        SELECT vapid_public_key, vapid_private_key FROM settings WHERE id = 1`;
+    }
+    publicKey = row.vapidPublicKey!;
+    privateKey = row.vapidPrivateKey!;
   }
-  return true;
+  let subject = process.env.VAPID_SUBJECT;
+  if (!subject) {
+    // Push services want a contact address: use the first admin's email.
+    const [admin] = await sql<{ email: string }[]>`
+      SELECT email FROM users WHERE role = 'admin' AND status = 'active' ORDER BY id LIMIT 1`;
+    subject = `mailto:${admin?.email ?? "admin@example.com"}`;
+  }
+  return { publicKey, privateKey, subject };
 }
 
 export async function saveSubscription(
@@ -36,7 +63,8 @@ export async function removeSubscription(userId: number, endpoint: string): Prom
 
 /** Sends to every device of the given users. Failures never throw; dead subscriptions are removed. */
 export async function sendPush(userIds: number[], payload: PushPayload): Promise<number> {
-  if (userIds.length === 0 || !setup()) return 0;
+  if (userIds.length === 0) return 0;
+  const vapid = await getVapidKeys();
   const subs = await sql<{ id: number; endpoint: string; p256dh: string; auth: string }[]>`
     SELECT s.id, s.endpoint, s.p256dh, s.auth FROM push_subscriptions s JOIN users u ON u.id = s.user_id
      WHERE s.user_id = ANY(${userIds}::int[]) AND u.status = 'active'`;
@@ -47,6 +75,7 @@ export async function sendPush(userIds: number[], payload: PushPayload): Promise
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, {
           TTL: 60 * 60 * 24,
+          vapidDetails: vapid,
         });
         sent++;
       } catch (err) {

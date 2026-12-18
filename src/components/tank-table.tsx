@@ -14,10 +14,9 @@ function DateCell({ date, today, warn }: { date: string | null; today: string; w
   );
 }
 
-export function displayLabel(t: { label: string; id: number }) {
-  const l = t.label.trim();
-  if (!l) return "Unlabeled";
-  return /^\d+$/.test(l) ? `Tank ${l}` : l;
+/** The tank note exactly as written on the tank; empty when there is none. */
+export function displayLabel(t: { label: string }) {
+  return t.label.trim();
 }
 
 /** Tanks as a table on wide screens and as a list of cards on phones. */
@@ -29,7 +28,7 @@ export function TankTable({ tanks, today }: { tanks: TankWithSchedule[]; today: 
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              <th className="px-5 py-2.5 font-medium">Tank</th>
+              <th className="px-5 py-2.5 font-medium">Tank note</th>
               <th className="px-3 py-2.5 font-medium">Born</th>
               <th className="px-3 py-2.5 font-medium">Last bred</th>
               <th className="px-3 py-2.5 font-medium">Eggs</th>
@@ -40,9 +39,14 @@ export function TankTable({ tanks, today }: { tanks: TankWithSchedule[]; today: 
           </thead>
           <tbody className="divide-y divide-slate-100">
             {tanks.map((t) => (
-              <tr key={t.id} className="group hover:bg-slate-50">
+              <tr key={t.id} className="group relative hover:bg-slate-50">
                 <td className="px-5 py-3">
-                  <Link href={`/tanks/${t.id}`} className="font-medium text-slate-900 group-hover:text-brand-700">
+                  {/* The link covers the whole row, so a tank with no note can still be opened. */}
+                  <Link
+                    href={`/tanks/${t.id}`}
+                    aria-label={displayLabel(t) ? undefined : `Open ${t.lineName} tank born ${formatDate(t.birthDate)}`}
+                    className="font-medium text-slate-900 after:absolute after:inset-0 group-hover:text-brand-700"
+                  >
                     {displayLabel(t)}
                   </Link>
                   <div className="mt-0.5 flex gap-1">
@@ -90,7 +94,7 @@ export function TankTable({ tanks, today }: { tanks: TankWithSchedule[]; today: 
               <Link href={`/tanks/${t.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-slate-50">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium text-slate-900">{displayLabel(t)}</span>
+                    {displayLabel(t) && <span className="font-medium text-slate-900">{displayLabel(t)}</span>}
                     {t.stage === "fry" && <Badge tone="violet">Fry</Badge>}
                     <HealthBadge health={t.schedule.health} />
                   </div>

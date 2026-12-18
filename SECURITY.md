@@ -16,7 +16,8 @@
 
 ## Your responsibilities when you deploy
 
-- Keep `VAPID_PRIVATE_KEY`, `CRON_SECRET` and `DATABASE_URL` secret (set them as environment variables, never commit them).
+- Keep `CRON_SECRET` and `DATABASE_URL` secret (set them as environment variables, never commit them). If you set `VAPID_PRIVATE_KEY`, keep it secret too.
+- When the VAPID variables are not set, the app generates a push key pair and stores it in the `settings` table. Anyone with database access can read it, so protect database credentials and backups. The private key can only be used to send notifications to this app's subscribers. To rotate it, clear `vapid_public_key` and `vapid_private_key` in `settings`; members then turn notifications on again.
 - Use HTTPS (Vercel does this automatically).
 - Review the member list now and then, and disable accounts of people who leave the lab.
 - Check with your institution whether lab data may be stored with your chosen database provider.
