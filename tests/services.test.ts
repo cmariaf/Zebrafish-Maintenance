@@ -12,6 +12,7 @@ describe.skipIf(!enabled)("services (database)", async () => {
   const importer = await import("@/lib/services/import");
   const { bellFor } = await import("@/lib/services/alerts");
   const { UserError } = await import("@/lib/errors");
+  const push = await import("@/lib/services/push");
 
   let admin: { id: number; role: string };
   let member: { id: number; role: string };
@@ -190,6 +191,29 @@ describe.skipIf(!enabled)("services (database)", async () => {
       const [o] = await observations.listObservations("resolved");
       expect(o).toMatchObject({ status: "resolved", resolvedByName: "Alex R", resolutionNote: "Cleaned" });
       expect(await observations.openObservationCount()).toEqual({ total: 0, urgent: 0 });
+    });
+  });
+
+  describe("push notification keys", () => {
+    it("creates a key pair once, keeps it, and uses the first admin as contact", async () => {
+      delete process.env.VAPID_PUBLIC_KEY;
+      delete process.env.VAPID_PRIVATE_KEY;
+      delete process.env.VAPID_SUBJECT;
+      const first = await push.getVapidKeys();
+      expect(first.publicKey).toMatch(/^[A-Za-z0-9_-]{80,}$/);
+      expect(first.subject).toBe("mailto:alex@uni.edu");
+      const again = await push.getVapidKeys();
+      expect(again).toEqual(first);
+    });
+
+    it("prefers keys from environment variables", async () => {
+      process.env.VAPID_PUBLIC_KEY = "env-public";
+      process.env.VAPID_PRIVATE_KEY = "env-private";
+      process.env.VAPID_SUBJECT = "mailto:fish@uni.edu";
+      expect(await push.getVapidKeys()).toEqual({ publicKey: "env-public", privateKey: "env-private", subject: "mailto:fish@uni.edu" });
+      delete process.env.VAPID_PUBLIC_KEY;
+      delete process.env.VAPID_PRIVATE_KEY;
+      delete process.env.VAPID_SUBJECT;
     });
   });
 });

@@ -23,7 +23,7 @@ function isStandalone() {
   return window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 
-export function PushToggle({ publicKey }: { publicKey: string | null }) {
+export function PushToggle({ publicKey }: { publicKey: string }) {
   const [status, setStatus] = useState<Status>("loading");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -41,9 +41,6 @@ export function PushToggle({ publicKey }: { publicKey: string | null }) {
     })().catch(() => setStatus("unsupported"));
   }, []);
 
-  if (!publicKey)
-    return <p className="text-sm text-slate-500">Push notifications are not set up on this server yet. An admin needs to add VAPID keys (see the README).</p>;
-
   async function enable() {
     setBusy(true);
     setMessage(null);
@@ -56,7 +53,7 @@ export function PushToggle({ publicKey }: { publicKey: string | null }) {
       const reg = await navigator.serviceWorker.ready;
       const sub =
         (await reg.pushManager.getSubscription()) ??
-        (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64ToBytes(publicKey!) }));
+        (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64ToBytes(publicKey) }));
       const res = await subscribePushAction(sub.toJSON());
       if (!res.ok) throw new Error(res.error);
       setStatus("on");

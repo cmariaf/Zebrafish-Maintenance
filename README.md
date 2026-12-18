@@ -38,9 +38,9 @@ You need a free [GitHub](https://github.com) account and a free [Vercel](https:/
    | Name | Value |
    | --- | --- |
    | `ALLOWED_EMAIL_DOMAINS` | Your email domain(s), e.g. `university.edu` (comma-separated for several). **Required** |
-   | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Push notification keys. Run `npx web-push generate-vapid-keys` on any computer with Node.js and copy both values |
-   | `VAPID_SUBJECT` | `mailto:` followed by a contact email, e.g. `mailto:fish-admin@university.edu` |
-   | `CRON_SECRET` | Any long random string (it protects the daily reminder) |
+   | `CRON_SECRET` | Any long random text you make up, e.g. 30+ letters and numbers typed at random. It protects the daily reminder; you never need to type it again |
+
+   That's all. Push notification keys are created by the app automatically the first time someone opens **Account**, so there is nothing to generate. (Optional: if you'd rather manage them yourself, set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`; environment values win over the stored ones.)
 
 5. **Redeploy:** go to **Deployments**, click **⋯** on the latest deployment and choose **Redeploy**. Settings only apply to new deployments. This build creates the database tables automatically.
 6. Open your site and **create the first account straight away**. The first account becomes the **admin**.
@@ -107,7 +107,7 @@ In development, any email address can register if `ALLOWED_EMAIL_DOMAINS` is emp
 | `npm run build` | Applies database migrations, then builds |
 | `npm test` | Unit tests. Add `TEST_DATABASE_URL=…/zebrafish_test` to also run the database tests (that database is wiped) |
 | `npm run lint` / `npm run typecheck` | Code checks |
-| `npm run vapid` | Generates push notification keys |
+| `npm run vapid` | Optional: generates push notification keys if you want to set them as environment variables instead of letting the app create them |
 | `npm run make-admin -- <username>` | Emergency: makes an account an active admin |
 
 ### How the code is organised
